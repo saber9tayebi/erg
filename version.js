@@ -1,1 +1,1 @@
-ergUpdate({version:45,url:'https://saber9tayebi.github.io/erg/'});
+ergUpdate({version:46,url:'https://saber9tayebi.github.io/erg/'});
