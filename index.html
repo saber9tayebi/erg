@@ -199,7 +199,7 @@ div#splash{justify-content:flex-start;padding-top:max(24px,6vh)}
 <script>
 (()=>{const e=document.getElementById('splash');const close=()=>{e.classList.add('out');setTimeout(()=>e.remove(),500)};
  e.onclick=close;setTimeout(close,4000)})();
-const VERSION='44';
+const VERSION='45';
 document.getElementById('ver').textContent='Version '+VERSION;
 const $=id=>document.getElementById(id);
 const fa=n=>n.toLocaleString(en()?'en-US':'fa-IR',{useGrouping:false});
@@ -1099,7 +1099,15 @@ function show(){
  const d=document.createElement('dialog');d.id='upd';
  d.style.cssText='height:fit-content;margin:auto;inset:0;width:min(300px,85vw);border-radius:14px;padding:18px;text-align:center';
  d.innerHTML=`<p><b>${L('نسخه جدید برنامه آماده است','A new version is available')}</b></p><p>${L('نسخه','Version')} ${fa(Number(latest.version))}</p><p><a target="_blank" rel="noopener" style="display:inline-block;padding:12px 26px;border-radius:10px;background:#14211a;color:#fff;text-decoration:none">${L('آپدیت','Update')}</a></p><p><button style="min-height:44px;padding:0 20px">${L('بعداً','Later')}</button></p>`;
- d.querySelector('a').href=latest.url;d.querySelector('a').onclick=()=>setTimeout(()=>d.close(),100);
+ const a=d.querySelector('a');a.href=latest.url;
+ // دانلود فایل با اسم فارسی؛ اگر نشد، همان لینک باز می‌شود
+ a.onclick=async e=>{e.preventDefault();a.textContent=L('در حال دانلود…','Downloading…');a.style.pointerEvents='none';
+  try{const r=await fetch(latest.url,{cache:'no-store'});const t=await r.text();
+   if(!r.ok||!t.includes('const VERSION='))throw new Error('bad');
+   const f=document.createElement('a');f.href=URL.createObjectURL(new Blob([t],{type:'text/html'}));f.download='آموزش ارگومتر روئینگ.html';
+   document.body.append(f);f.click();f.remove();setTimeout(()=>URL.revokeObjectURL(f.href),60000);
+   a.textContent=L('دانلود شد','Downloaded');setTimeout(()=>d.close(),1500)}
+  catch(_){a.textContent=L('باز کردن لینک دانلود','Open download link');a.style.pointerEvents='';a.onclick=()=>setTimeout(()=>d.close(),100)}};
  d.querySelector('button').onclick=()=>d.close();d.onclose=()=>{later=true;d.remove()};
  document.body.append(d);d.showModal();
 }
